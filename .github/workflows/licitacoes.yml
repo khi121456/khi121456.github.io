@@ -1,0 +1,59 @@
+name: Buscar licitações para MEI
+
+on:
+  schedule:
+    - cron: "13,43 * * * *" # a cada meia hora, dia e noite
+  workflow_dispatch:
+  push:
+    paths: ["licitacoes/*.py", ".github/workflows/licitacoes.yml"]
+
+permissions:
+  contents: write # grava os resultados no branch "dados"
+  actions: write # mantém o agendamento ativo
+
+concurrency:
+  group: licitacoes-${{ github.ref }}
+
+defaults:
+  run:
+    shell: bash # com pipefail: se a busca falhar, nada é publicado
+
+jobs:
+  buscar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PRINCIPAL: ${{ github.ref_name == github.event.repository.default_branch }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest -v
+        working-directory: licitacoes
+      - run: node --test
+        working-directory: licitacoes
+      - name: Recuperar a memória do robô
+        run: |
+          mkdir -p /tmp/dados
+          if git ls-remote --exit-code origin refs/heads/dados; then
+            git fetch --depth 1 origin dados
+            git archive FETCH_HEAD | tar -x -C /tmp/dados
+          fi
+      - name: Buscar no PNCP
+        run: |
+          # Fora do branch principal é só um teste curto, sem gravar nada.
+          if [ "$PRINCIPAL" = true ]; then extra="--minutos 25"; else extra="--minutos 3 --ufs SE,AL"; fi
+          python3 licitacoes/coletor.py /tmp/dados $extra | tee /tmp/saida
+          echo "::notice title=Busca::$(tail -1 /tmp/saida)"
+      - name: Publicar os resultados
+        if: env.PRINCIPAL == 'true'
+        run: |
+          # O branch "dados" tem sempre um commit só, para o repositório não inchar.
+          cd /tmp/dados
+          rm -rf .git && git init -q -b dados
+          git add licitacoes.json estado.json
+          git -c user.name=robo-licitacoes -c user.email=robo@users.noreply.github.com commit -qm "Atualiza licitações"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" dados
+      - name: Manter o agendamento ativo
+        # O GitHub desliga agendamentos de repositórios parados há 60 dias.
+        if: env.PRINCIPAL == 'true'
+        run: gh workflow enable licitacoes.yml --repo "$GITHUB_REPOSITORY"

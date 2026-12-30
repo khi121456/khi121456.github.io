@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Licitações para MEI</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Licitações públicas abertas em que um MEI pode entrar, atualizadas o dia todo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f2f4f6);--mut:light-dark(#55606b,#a5b0ba);--line:light-dark(#d5dbe0,#333c45);--soft:light-dark(#f3f5f6,#1a2026);--y:#ffd84a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:28px max(16px,calc((100vw - 1080px)/2))}
+.topo{background:var(--y);color:#101418}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+h2{font-size:25px;line-height:1.2;margin:0 0 14px;font-weight:800}
+h3{font-size:18px;line-height:1.35;margin:8px 0;font-weight:700;overflow-wrap:anywhere}
+p{margin:0 0 10px;max-width:68ch}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:8px 14px}
+input,select{width:100%}
+button{cursor:pointer;font-weight:700}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+.grande{background:#101418;color:#fff;border:0;font-size:20px;font-weight:800;padding:16px 28px;margin:14px 0 10px}
+.topo small{font-size:14px;display:block}
+label,legend{font-weight:700;font-size:15px;display:block;margin-bottom:4px;padding:0}
+fieldset{border:0;padding:0;margin:0 0 18px}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;position:relative}
+.chips input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.chips span{display:flex;align-items:center;min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;font-weight:500}
+.chips :checked+span{background:var(--y);border-color:var(--y);color:#101418;font-weight:700}
+.chips :focus-visible+span{outline:3px solid #2f6bff;outline-offset:2px}
+details{background:var(--soft)}
+summary{cursor:pointer;font-weight:800;font-size:18px;min-height:44px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+summary i{font-style:normal;font-weight:500;font-size:15px;color:var(--mut)}
+details form{padding-top:16px}
+article{border-top:1px solid var(--line);padding:20px 0;display:grid;grid-template-columns:72px 1fr;gap:4px 18px}
+.nota{font-weight:800;font-size:34px;line-height:1;text-align:center;padding-top:4px}
+.nota small{display:block;font-size:13px;font-weight:500;color:var(--mut);margin-top:4px}
+#melhores .nota{background:var(--y);color:#101418;border-radius:8px;padding:14px 4px;align-self:start}
+#melhores .nota small{color:#101418}
+.selo{display:inline-block;font-size:14px;font-weight:700;border:1px solid currentColor;border-radius:6px;padding:1px 8px;margin:0 6px 4px 0}
+.selo.mei,.selo.nova{background:var(--y);color:#101418;border-color:var(--y)}
+.fatos{color:var(--mut);font-size:15px}.fatos b{color:var(--ink)}
+ul{margin:8px 0;padding-left:20px;font-size:15px}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.acoes a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none}
+.abas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.abas [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+footer{background:var(--soft);font-size:15px}
+@media(max-width:560px){article{grid-template-columns:1fr}.nota{display:flex;align-items:baseline;gap:8px;font-size:26px;text-align:left}#melhores .nota{padding:8px 12px;justify-self:start}.grande{width:100%}}
+</style>
+</head>
+<body>
+<header class="band topo">
+  <h1>Licitações para MEI</h1>
+  <p id="resumo">Carregando as licitações abertas…</p>
+  <button class="grande" id="pedir" type="button" disabled>Me dá as melhores</button>
+  <small id="status" role="status"></small>
+</header>
+
+<details class="band" id="perfil">
+  <summary>Meu negócio <i id="perfilResumo"></i></summary>
+  <form id="form">
+    <fieldset><legend>O que você vende ou faz</legend><div class="chips" id="ramos"></div></fieldset>
+    <div class="campos">
+      <div><label for="palavras">Outras palavras, separadas por vírgula</label><input id="palavras" placeholder="ex.: letreiro, neon"></div>
+      <div><label for="excluir">Não quero ver</label><input id="excluir" placeholder="ex.: medicamento, obra"></div>
+      <div><label for="uf">Seu estado</label><select id="uf"></select></div>
+      <div><label for="cidade">Sua cidade</label><input id="cidade" autocomplete="address-level2"></div>
+      <div><label for="onde">Onde procurar</label><select id="onde"><option value="">Brasil todo</option><option value="1">Só no meu estado</option></select></div>
+      <div><label for="nivel">Tipo de vaga</label><select id="nivel"><option value="1">Todas em que MEI pode entrar</option><option value="2">Só as que citam MEI</option><option value="3">Só as exclusivas para MEI</option></select></div>
+    </div>
+    <button type="submit">Salvar</button>
+  </form>
+</details>
+
+<main>
+  <section class="band" id="melhores" hidden tabindex="-1"><h2>As melhores para você agora</h2><div id="top"></div></section>
+  <section class="band">
+    <h2 id="tituloLista">Todas</h2>
+    <div class="abas" id="abas"></div>
+    <div id="lista"></div>
+    <button id="mais" type="button" hidden>Mostrar mais</button>
+  </section>
+</main>
+
+<footer class="band">
+  <h2>Antes de mandar proposta</h2>
+  <ul>
+    <li>Leia o edital inteiro. A nota aqui é uma triagem automática, não garante que você está habilitado.</li>
+    <li>A sua atividade precisa estar entre as ocupações do seu MEI.</li>
+    <li>O teto de faturamento do MEI é de R$ 81 mil em 2026, R$ 110 mil em 2027 e R$ 140 mil a partir de 2028. Conte também o que você já vende fora das licitações.</li>
+    <li>“Reservada a pequenos negócios” quer dizer exclusiva ou com cota para microempresa e empresa de pequeno porte. O MEI entra como microempresa e concorre com elas.</li>
+    <li>Licitação só para MEI é novidade da <a href="https://www.planalto.gov.br/ccivil_03/leis/lcp/lcp238.htm">Lei Complementar 238/2026</a>, vale desde 1º de janeiro de 2027 e o órgão escolhe se usa.</li>
+  </ul>
+  <p>Fonte: <a href="https://pncp.gov.br">Portal Nacional de Contratações Públicas</a>. Prazos no horário de Brasília. Seu perfil fica só neste aparelho.</p>
+</footer>
+
+<script src="regras.js"></script>
+<script>
+{
+  const FONTE = ["localhost", "127.0.0.1"].includes(location.hostname) ? "dados.json"
+    : "https://raw.githubusercontent.com/khi121456/khi121456.github.io/dados/licitacoes.json";
+  const $ = id => document.getElementById(id);
+  const ler = (k, p) => { try { return JSON.parse(localStorage.getItem("lic_" + k)) ?? p } catch { return p } };
+  const guardar = (k, v) => { try { localStorage.setItem("lic_" + k, JSON.stringify(v)) } catch {} };
+  const num = n => n.toLocaleString("pt-BR");
+  const reais = n => n.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const el = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos); return e };
+
+  let perfil = ler("perfil", { ramos: [], nivel: 1 });
+  let salvas = new Set(ler("salvas", [])), fora = new Set(ler("fora", []));
+  const visitaAnterior = ler("visita", "");
+  let dados = null, resultado = [], aba = "todas", limite = 20, pediu = false;
+
+  // Formulário
+  $("ramos").append(...Object.keys(Regras.RAMOS).map(r => el("label", {}, el("input", { type: "checkbox", value: r }), el("span", { textContent: r }))));
+  $("uf").append(new Option("Escolha", ""), ..."AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" ").map(u => new Option(u, u)));
+  const caixas = [...document.querySelectorAll("#ramos input")];
+  caixas.forEach(c => c.checked = (perfil.ramos || []).includes(c.value));
+  for (const c of ["palavras", "excluir", "uf", "cidade"]) $(c).value = perfil[c] || "";
+  $("onde").value = perfil.soUf ? "1" : ""; $("nivel").value = perfil.nivel || 1;
+  $("form").onsubmit = ev => {
+    ev.preventDefault();
+    perfil = { ramos: caixas.filter(c => c.checked).map(c => c.value), palavras: $("palavras").value, excluir: $("excluir").value,
+      uf: $("uf").value, cidade: $("cidade").value.trim(), soUf: !!$("onde").value, nivel: +$("nivel").value };
+    guardar("perfil", perfil); $("perfil").open = false; limite = 20; calcular();
+  };
+  const temRamo = () => (perfil.ramos || []).length || (perfil.palavras || "").trim();
+
+  function cartao(r, destaque) {
+    const { l } = r, fim = new Date(l.fim + ":00-03:00");
+    const nova = visitaAnterior && l.pub > visitaAnterior;
+    const corpo = el("div", {},
+      el("div", {},
+        el("span", { className: "selo" + (l.n > 1 ? " mei" : ""), textContent: { 3: "Exclusiva MEI", 2: "Cita MEI", 1: "ME/EPP e MEI" }[l.n] }),
+        el("span", { className: "selo", textContent: Regras.MODALIDADES[l.m] || "Outra" }),
+        nova ? el("span", { className: "selo nova", textContent: "Nova" }) : ""),
+      el("h3", { textContent: l.o }),
+      el("div", { className: "fatos" },
+        el("b", { textContent: l.v ? reais(l.v) : "Valor não informado" }), ` em ${num(l.qi)} ${l.qi === 1 ? "item" : "itens"} · até `,
+        el("b", { textContent: fim.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) }),
+        el("br"), `${l.mun}/${l.uf} · ${l.org}`));
+    if (destaque) corpo.append(el("ul", {}, ...r.motivos.map(m => el("li", { textContent: m })), ...r.alertas.map(a => el("li", {}, el("b", { textContent: "Atenção: " }), a))));
+    else if (r.alertas.length) corpo.append(el("div", { className: "fatos", textContent: "Atenção: " + r.alertas.join(". ") }));
+    const alterna = (conj, chave) => { conj.has(l.id) ? conj.delete(l.id) : conj.add(l.id); guardar(chave, [...conj]); calcular() };
+    corpo.append(el("div", { className: "acoes" },
+      el("a", { href: l.url, target: "_blank", rel: "noopener", textContent: "Ver edital" }),
+      el("button", { type: "button", textContent: salvas.has(l.id) ? "Tirar das salvas" : "Salvar", onclick: () => alterna(salvas, "salvas") }),
+      el("button", { type: "button", textContent: fora.has(l.id) ? "Trazer de volta" : "Não serve", onclick: () => alterna(fora, "fora") })));
+    return el("article", {}, el("div", { className: "nota" }, String(r.nota), el("small", { textContent: "de 100" })), corpo);
+  }
+
+  function calcular() {
+    $("perfilResumo").textContent = [...(perfil.ramos || []), perfil.palavras, perfil.uf].filter(Boolean).join(", ") || "Diga o que você faz para as notas fazerem sentido";
+    if (!dados) return;
+    resultado = Regras.escolher(dados.licitacoes, perfil, new Date());
+    desenhar();
+  }
+
+  function desenhar() {
+    const ativas = resultado.filter(r => !fora.has(r.l.id));
+    // Salvas aparecem mesmo que o perfil mude; só somem quando o prazo vence.
+    const listaSalvas = dados.licitacoes.filter(l => salvas.has(l.id)).map(l => resultado.find(r => r.l === l) || Regras.avaliar(l, {}, new Date())).filter(Boolean);
+    const grupos = { todas: ["Todas", ativas], novas: ["Novas desde a última visita", ativas.filter(r => visitaAnterior && r.l.pub > visitaAnterior)],
+      salvas: ["Salvas", listaSalvas], fora: ["Descartadas", resultado.filter(r => fora.has(r.l.id))] };
+    $("abas").replaceChildren(...Object.entries(grupos).map(([k, [nome, g]]) => {
+      const b = el("button", { type: "button", textContent: `${nome} (${num(g.length)})`, onclick: () => { aba = k; limite = 20; desenhar() } });
+      b.setAttribute("aria-pressed", aba === k); return b;
+    }));
+    const [nome, grupo] = grupos[aba];
+    $("tituloLista").textContent = nome;
+    $("lista").replaceChildren(...(grupo.length ? grupo.slice(0, limite).map(r => cartao(r)) : [el("p", { textContent: "Nada aqui por enquanto." })]));
+    $("mais").hidden = grupo.length <= limite;
+    if (pediu) $("top").replaceChildren(...(ativas.length ? ativas.slice(0, 5).map(r => cartao(r, true))
+      : [el("p", { textContent: "Nenhuma aberta combina com o seu perfil agora. Tente mais ramos ou o Brasil todo; o robô continua buscando." })]));
+    $("resumo").textContent = `${num(ativas.length)} ${ativas.length === 1 ? "licitação aberta combina" : "licitações abertas combinam"} com você, entre ${num(dados.licitacoes.length)} em que MEI pode entrar.`;
+  }
+
+  function mostrarStatus(erro) {
+    if (!dados) { $("resumo").textContent = erro; return }
+    const min = Math.max(0, Math.round((Date.now() - new Date(dados.atualizado)) / 6e4));
+    const ha = min < 60 ? `${min} min` : min < 2880 ? `${Math.round(min / 60)} h` : `${Math.round(min / 1440)} dias`;
+    $("status").textContent = `Última busca há ${ha}.` + (min > 180 ? " O robô está atrasado; confira antes no portal." : "")
+      + (dados.pendentes ? ` Faltam analisar ${num(dados.pendentes)}.` : "")
+      + (dados.ufs_com_falha.length ? ` O portal não respondeu tudo de: ${dados.ufs_com_falha.join(", ")}.` : "") + (erro ? " " + erro : "");
+  }
+
+  async function atualizar() {
+    let erro = "";
+    try {
+      const r = await fetch(FONTE, { cache: "no-cache" });
+      if (r.status === 404) erro = "O robô ainda não terminou a primeira busca. Volte daqui a pouco.";
+      else if (!r.ok) erro = "Não consegui atualizar agora. Tento de novo em 5 minutos.";
+      else {
+        const novo = await r.json();
+        if (!dados || novo.atualizado !== dados.atualizado) { novo.licitacoes.forEach(Regras.preparar); dados = novo; $("pedir").disabled = false; calcular() }
+      }
+    } catch { erro = "Sem conexão com os dados. Tento de novo em 5 minutos." }
+    mostrarStatus(erro);
+  }
+
+  $("pedir").onclick = () => {
+    if (!temRamo()) { $("perfil").open = true; $("perfil").scrollIntoView(); $("perfilResumo").textContent = "Escolha ao menos um ramo ou palavra, salve e peça de novo"; caixas[0].focus(); return }
+    pediu = true; $("melhores").hidden = false; calcular(); $("melhores").focus({ preventScroll: true });
+    $("melhores").scrollIntoView();
+  };
+  $("mais").onclick = () => { limite += 20; desenhar() };
+  if (!temRamo()) $("perfil").open = true;
+  // Horário de Brasília, igual ao campo "pub" do PNCP.
+  guardar("visita", new Date(Date.now() - 3 * 36e5).toISOString().slice(0, 16));
+  calcular(); atualizar(); setInterval(atualizar, 3e5); setInterval(() => mostrarStatus(""), 6e4);
+}
+</script>
+</body>
+</html>
