@@ -41,8 +41,8 @@ jobs:
       - name: Buscar no PNCP
         run: |
           # Fora do branch principal é só um teste curto, sem gravar nada.
-          if [ "$PRINCIPAL" = true ]; then extra="--minutos 25"; else extra="--minutos 3 --ufs SE,AL"; fi
-          python3 licitacoes/coletor.py /tmp/dados $extra | tee /tmp/saida
+          if [ "$PRINCIPAL" = true ]; then minutos=25; else minutos=5; fi
+          python3 licitacoes/coletor.py /tmp/dados --ufs GO --minutos $minutos | tee /tmp/saida
           echo "::notice title=Busca::$(tail -1 /tmp/saida)"
       - name: Publicar os resultados
         if: env.PRINCIPAL == 'true'

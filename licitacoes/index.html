@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Licitações para MEI</title>
+<title>Licitações para MEI em Goiás</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Licitações públicas abertas em que um MEI pode entrar, atualizadas o dia todo.">
+<meta name="description" content="Licitações públicas abertas em Goiás em que um MEI pode entrar, atualizadas o dia todo.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
 <style>
@@ -56,7 +56,7 @@ footer{background:var(--soft);font-size:15px}
 </head>
 <body>
 <header class="band topo">
-  <h1>Licitações para MEI</h1>
+  <h1>Licitações para MEI em Goiás</h1>
   <p id="resumo">Carregando as licitações abertas…</p>
   <button class="grande" id="pedir" type="button" disabled>Me dá as melhores</button>
   <small id="status" role="status"></small>
@@ -69,9 +69,7 @@ footer{background:var(--soft);font-size:15px}
     <div class="campos">
       <div><label for="palavras">Outras palavras, separadas por vírgula</label><input id="palavras" placeholder="ex.: letreiro, neon"></div>
       <div><label for="excluir">Não quero ver</label><input id="excluir" placeholder="ex.: medicamento, obra"></div>
-      <div><label for="uf">Seu estado</label><select id="uf"></select></div>
-      <div><label for="cidade">Sua cidade</label><input id="cidade" autocomplete="address-level2"></div>
-      <div><label for="onde">Onde procurar</label><select id="onde"><option value="">Brasil todo</option><option value="1">Só no meu estado</option></select></div>
+      <div><label for="cidade">Sua cidade</label><input id="cidade" autocomplete="address-level2" placeholder="ex.: Goiânia"></div>
       <div><label for="nivel">Tipo de vaga</label><select id="nivel"><option value="1">Todas em que MEI pode entrar</option><option value="2">Só as que citam MEI</option><option value="3">Só as exclusivas para MEI</option></select></div>
     </div>
     <button type="submit">Salvar</button>
@@ -119,15 +117,14 @@ footer{background:var(--soft);font-size:15px}
 
   // Formulário
   $("ramos").append(...Object.keys(Regras.RAMOS).map(r => el("label", {}, el("input", { type: "checkbox", value: r }), el("span", { textContent: r }))));
-  $("uf").append(new Option("Escolha", ""), ..."AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" ").map(u => new Option(u, u)));
   const caixas = [...document.querySelectorAll("#ramos input")];
   caixas.forEach(c => c.checked = (perfil.ramos || []).includes(c.value));
-  for (const c of ["palavras", "excluir", "uf", "cidade"]) $(c).value = perfil[c] || "";
-  $("onde").value = perfil.soUf ? "1" : ""; $("nivel").value = perfil.nivel || 1;
+  for (const c of ["palavras", "excluir", "cidade"]) $(c).value = perfil[c] || "";
+  $("nivel").value = perfil.nivel || 1;
   $("form").onsubmit = ev => {
     ev.preventDefault();
     perfil = { ramos: caixas.filter(c => c.checked).map(c => c.value), palavras: $("palavras").value, excluir: $("excluir").value,
-      uf: $("uf").value, cidade: $("cidade").value.trim(), soUf: !!$("onde").value, nivel: +$("nivel").value };
+      uf: "GO", cidade: $("cidade").value.trim(), nivel: +$("nivel").value };
     guardar("perfil", perfil); $("perfil").open = false; limite = 20; calcular();
   };
   const temRamo = () => (perfil.ramos || []).length || (perfil.palavras || "").trim();
@@ -156,7 +153,7 @@ footer{background:var(--soft);font-size:15px}
   }
 
   function calcular() {
-    $("perfilResumo").textContent = [...(perfil.ramos || []), perfil.palavras, perfil.uf].filter(Boolean).join(", ") || "Diga o que você faz para as notas fazerem sentido";
+    $("perfilResumo").textContent = [...(perfil.ramos || []), perfil.palavras, perfil.cidade].filter(Boolean).join(", ") || "Diga o que você faz para as notas fazerem sentido";
     if (!dados) return;
     resultado = Regras.escolher(dados.licitacoes, perfil, new Date());
     desenhar();
@@ -177,7 +174,7 @@ footer{background:var(--soft);font-size:15px}
     $("lista").replaceChildren(...(grupo.length ? grupo.slice(0, limite).map(r => cartao(r)) : [el("p", { textContent: "Nada aqui por enquanto." })]));
     $("mais").hidden = grupo.length <= limite;
     if (pediu) $("top").replaceChildren(...(ativas.length ? ativas.slice(0, 5).map(r => cartao(r, true))
-      : [el("p", { textContent: "Nenhuma aberta combina com o seu perfil agora. Tente mais ramos ou o Brasil todo; o robô continua buscando." })]));
+      : [el("p", { textContent: "Nenhuma aberta combina com o seu perfil agora. Tente mais ramos; o robô continua buscando." })]));
     $("resumo").textContent = `${num(ativas.length)} ${ativas.length === 1 ? "licitação aberta combina" : "licitações abertas combinam"} com você, entre ${num(dados.licitacoes.length)} em que MEI pode entrar.`;
   }
 

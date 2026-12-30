@@ -76,7 +76,7 @@
 
     const mesmaCidade = !!perfil.cidade && mesmaUf && l._m === limpar(perfil.cidade);
     if (mesmaCidade) { nota += 12; motivos.push("Na sua cidade"); }
-    else if (mesmaUf) { nota += 8; motivos.push("No seu estado"); }
+    else if (mesmaUf) nota += 8;
 
     if (dias < 1) { nota += 0; alertas.push("Fecha em menos de 24 horas"); }
     else if (dias < 3) { nota += 3; alertas.push("Prazo curto"); }
