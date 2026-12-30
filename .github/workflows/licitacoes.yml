@@ -26,7 +26,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       PRINCIPAL: ${{ github.ref_name == github.event.repository.default_branch }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: python3 -m unittest -v
         working-directory: licitacoes
       - run: node --test

@@ -124,11 +124,11 @@ def link_seguro(u):
     return u if re.match(r"https?://", u) else ""
 
 
-def listar(uf, prazo):
-    """Todos os editais abertos de uma UF, nas modalidades que interessam."""
+def listar(uf, achados, prazo):
+    """Junta em `achados` os editais abertos da UF; se cair no meio, o que já veio fica."""
     base = ("https://pncp.gov.br/api/search/?tipos_documento=edital&ordenacao=-data"
             f"&status=recebendo_proposta&ufs={uf}&modalidades={"%7C".join(MODALIDADES)}&tam_pagina={TAM_LISTA}")
-    achados, pagina = {}, 1
+    pagina = 1
     while True:
         if time.time() > prazo:
             raise ConnectionError("tempo da listagem esgotado")
@@ -137,7 +137,7 @@ def listar(uf, prazo):
             raise ConnectionError("resposta inesperada da busca")
         achados.update((x["numero_controle_pncp"], x) for x in d["items"])
         if not d["items"] or pagina * TAM_LISTA >= d["total"]:
-            return achados
+            return
         pagina += 1
 
 
@@ -185,19 +185,20 @@ def main():
     abertos, falhou = {}, set()
 
     def tentar(uf):
+        achados = {}
         try:
-            return uf, listar(uf, prazo_lista)
+            listar(uf, achados, prazo_lista)
+            return uf, achados, True
         except ConnectionError as e:
             print("aviso: listagem", uf, str(e)[-60:], file=sys.stderr)
-            return uf, None
+            return uf, achados, False
 
-    with ThreadPoolExecutor(3) as ex:
-        for uf, r in ex.map(tentar, ufs):
-            if r is None:
-                falhou.add(uf)
-            else:
-                abertos.update(r)
-    if len(falhou) == len(ufs):
+    for rodada in (ufs, None):  # a segunda rodada repete só os estados que falharam
+        with ThreadPoolExecutor(3) as ex:
+            for uf, achados, completo in ex.map(tentar, rodada or sorted(falhou)):
+                abertos.update(achados)
+                (falhou.discard if completo else falhou.add)(uf)
+    if not abertos and falhou:
         sys.exit("O PNCP não respondeu a nenhuma listagem; dados anteriores mantidos.")
 
     agora = datetime.now(BRASILIA).strftime("%Y-%m-%dT%H:%M")
@@ -206,7 +207,7 @@ def main():
                and (e.get("data_fim_vigencia") or "") > agora}
     # Sai o que fechou. Onde a listagem falhou, vale o que já sabíamos até o prazo vencer.
     vistos = {k: v for k, v in vistos.items()
-              if k in abertos or (v[1] in falhou and v[2] and v[2]["fim"] > agora)}
+              if k in abertos or (v[1] in falhou and (not v[2] or v[2]["fim"] > agora))}
 
     fila = [e for k, e in abertos.items()
             if k not in vistos or vistos[k][0] != e.get("data_atualizacao_pncp")]
