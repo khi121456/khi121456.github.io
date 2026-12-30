@@ -124,10 +124,10 @@ def link_seguro(u):
     return u if re.match(r"https?://", u) else ""
 
 
-def listar(uf, modalidade, prazo):
-    """Todos os editais abertos de uma UF e modalidade."""
+def listar(uf, prazo):
+    """Todos os editais abertos de uma UF, nas modalidades que interessam."""
     base = ("https://pncp.gov.br/api/search/?tipos_documento=edital&ordenacao=-data"
-            f"&status=recebendo_proposta&ufs={uf}&modalidades={modalidade}&tam_pagina={TAM_LISTA}")
+            f"&status=recebendo_proposta&ufs={uf}&modalidades={"%7C".join(MODALIDADES)}&tam_pagina={TAM_LISTA}")
     achados, pagina = {}, 1
     while True:
         if time.time() > prazo:
@@ -179,26 +179,25 @@ def main():
     ufs = a.ufs.split(",")
 
     estado = carregar(a.pasta / "estado.json", {})
-    # vistos: id -> [data de atualização, uf, modalidade, resumo ou None]
+    # vistos: id -> [data de atualização, uf, resumo ou None]
     vistos = estado.get("vistos", {}) if estado.get("versao") == VERSAO else {}
 
     abertos, falhou = {}, set()
 
-    def tentar(par):
+    def tentar(uf):
         try:
-            return par, listar(*par, prazo_lista)
+            return uf, listar(uf, prazo_lista)
         except ConnectionError as e:
-            print("aviso: listagem", par, str(e)[-60:], file=sys.stderr)
-            return par, None
+            print("aviso: listagem", uf, str(e)[-60:], file=sys.stderr)
+            return uf, None
 
-    pares = [(u, m) for m in MODALIDADES for u in ufs]
     with ThreadPoolExecutor(3) as ex:
-        for par, r in ex.map(tentar, pares):
+        for uf, r in ex.map(tentar, ufs):
             if r is None:
-                falhou.add(par)
+                falhou.add(uf)
             else:
                 abertos.update(r)
-    if len(falhou) == len(pares):
+    if len(falhou) == len(ufs):
         sys.exit("O PNCP não respondeu a nenhuma listagem; dados anteriores mantidos.")
 
     agora = datetime.now(BRASILIA).strftime("%Y-%m-%dT%H:%M")
@@ -207,7 +206,7 @@ def main():
                and (e.get("data_fim_vigencia") or "") > agora}
     # Sai o que fechou. Onde a listagem falhou, vale o que já sabíamos até o prazo vencer.
     vistos = {k: v for k, v in vistos.items()
-              if k in abertos or ((v[1], v[2]) in falhou and v[3] and v[3]["fim"] > agora)}
+              if k in abertos or (v[1] in falhou and v[2] and v[2]["fim"] > agora)}
 
     fila = [e for k, e in abertos.items()
             if k not in vistos or vistos[k][0] != e.get("data_atualizacao_pncp")]
@@ -238,15 +237,15 @@ def main():
             else:
                 nivel, uteis = classificar(e, itens)
                 vistos[e["numero_controle_pncp"]] = [
-                    e.get("data_atualizacao_pncp"), e.get("uf"), e["modalidade_licitacao_id"],
+                    e.get("data_atualizacao_pncp"), e.get("uf"),
                     resumir(e, nivel, uteis) if nivel else None]
 
-    lista = sorted((v[3] for v in vistos.values() if v[3]), key=lambda x: x["pub"], reverse=True)
+    lista = sorted((v[2] for v in vistos.values() if v[2]), key=lambda x: x["pub"], reverse=True)
     gravar(a.pasta / "estado.json", {"versao": VERSAO, "vistos": vistos})
     gravar(a.pasta / "licitacoes.json", {
         "atualizado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "abertas": len(abertos), "pendentes": pendentes,
-        "ufs_com_falha": sorted({u for u, _ in falhou}), "licitacoes": lista})
+        "ufs_com_falha": sorted(falhou), "licitacoes": lista})
     por_nivel = {n: sum(x["n"] == n for x in lista) for n in (3, 2, 1)}
     print(f"{len(lista)} servem para MEI (exclusiva MEI: {por_nivel[3]}, cita MEI: {por_nivel[2]}, "
           f"ME/EPP: {por_nivel[1]}); pendentes {pendentes}, erros {erros}; {time.time() - inicio:.0f}s")

@@ -1,7 +1,7 @@
 // Regras de seleção e nota das licitações. Usado pela página e pelos testes.
 (function (raiz) {
   const RAMOS = {
-    "Limpeza e conservação": "limpeza, higiene, saneante, detergente, desinfetante, papel toalha, papel higienico, zeladoria, faxina, copeira",
+    "Limpeza e conservação": "limpeza, higiene, detergente, desinfetante, papel toalha, papel higienico, zeladoria, faxina, copeira",
     "Alimentação e eventos": "alimenticio, alimento, lanche, refeicao, refeicoes, marmita, marmitex, coffee break, buffet, padaria, panificacao, paes, bolo, salgado, carne, hortifruti, agua mineral",
     "Obras, pintura e reparos": "pintura, pedreiro, alvenaria, reforma, manutencao predial, material de construcao, hidraulico, hidraulica, encanador, tinta, serralheria, marcenaria, vidracaria, gesso, telhado",
     "Elétrica e ar-condicionado": "eletrico, eletrica, eletricista, iluminacao, lampada, luminaria, ar condicionado, condicionador de ar, condicionadores de ar, climatizacao, refrigeracao",
